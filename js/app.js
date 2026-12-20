@@ -854,6 +854,8 @@
       '<input class="' + INPUT + '" type="text" id="rn" maxlength="80"></div>' +
       '<div class="flex flex-col gap-2">' + etiquetaCampo('category', 'Qué es') + '<div class="grid grid-cols-2 gap-2">' +
       S.TIPOS.map(function (t) { return '<button type="button" class="category-chip min-h-16 px-3 py-2 rounded-lg font-body-lg text-body-lg font-bold bg-surface-container-high text-on-surface transition-all active:scale-95 flex items-center gap-2 text-left shadow-sm" data-t="' + t.id + '" aria-pressed="false">' + ic(t.icono, 'text-[26px] flex-shrink-0') + '<span class="min-w-0">' + t.nombre + '</span></button>'; }).join('') + '</div></div>' +
+      '<div class="flex flex-col gap-2">' + etiquetaCampo('schedule', 'Para qué ir (puedes marcar varios)') + '<div class="grid grid-cols-2 gap-2">' +
+      S.MOMENTOS.map(function (m) { return '<button type="button" class="category-chip min-h-16 px-3 py-2 rounded-lg font-body-lg text-body-lg font-bold bg-surface-container-high text-on-surface transition-all active:scale-95 flex items-center gap-2 text-left shadow-sm" data-mo="' + m.id + '" aria-pressed="false">' + ic(m.icono, 'text-[26px] flex-shrink-0') + '<span class="min-w-0">' + m.nombre + '</span></button>'; }).join('') + '</div></div>' +
       '<div class="flex flex-col gap-2">' + etiquetaCampo('pin_drop', 'Municipio', 'rm') + '<div class="relative"><select class="' + INPUT + ' appearance-none" id="rm"><option value="">Elegir</option>' +
       S.MUNICIPIOS.map(function (m) { return '<option>' + esc(m) + '</option>'; }).join('') + '</select>' + ic('expand_more', 'absolute right-4 top-1/2 -translate-y-1/2 text-outline pointer-events-none text-[28px]') + '</div></div>' +
       '<div class="flex flex-col gap-2">' + etiquetaCampo('link', 'Dirección (si la sabes)', 'rd') + '<input class="' + INPUT + '" type="text" id="rd" maxlength="200"></div>' +
@@ -867,6 +869,14 @@
         vista.querySelectorAll('[data-t]').forEach(function (o) { var a = o === b; o.className = o.className.replace(a ? OFF : ON, a ? ON : OFF); o.setAttribute('aria-pressed', a); });
       };
     });
+    var momSel = [];
+    vista.querySelectorAll('[data-mo]').forEach(function (b) {
+      b.onclick = function () {
+        var i = momSel.indexOf(b.dataset.mo), a = i < 0;
+        if (a) momSel.push(b.dataset.mo); else momSel.splice(i, 1);
+        b.className = b.className.replace(a ? OFF : ON, a ? ON : OFF); b.setAttribute('aria-pressed', a);
+      };
+    });
     document.getElementById('fr').onsubmit = async function (e) {
       e.preventDefault();
       var er = document.getElementById('er'), nombre = document.getElementById('rn').value.trim(), mun = document.getElementById('rm').value;
@@ -875,7 +885,7 @@
       if (!mun) { er.textContent = 'Falta el municipio.'; return; }
       if (!document.getElementById('rno').checked) { er.textContent = 'Marca la casilla.'; return; }
       var bt = this.querySelector('button[type=submit]'); bt.disabled = true;
-      var r = await sb.rpc('salimos_recomendar', { p_nombre: nombre, p_tipo: tipoSel, p_municipio: mun, p_direccion: document.getElementById('rd').value.trim() });
+      var r = await sb.rpc('salimos_recomendar', { p_nombre: nombre, p_tipo: tipoSel, p_municipio: mun, p_direccion: document.getElementById('rd').value.trim(), p_momentos: momSel });
       if (r.error) { bt.disabled = false; er.textContent = textoError(r.error); return; }
       vista.innerHTML = '<div class="px-gutter pt-space-lg pb-8 animate-screen-enter"><div class="rounded-lg bg-surface-container-lowest p-space-lg shadow-xl flex flex-col items-center text-center">' +
         '<div class="w-16 h-16 rounded-full bg-tertiary-fixed flex items-center justify-center text-on-tertiary-fixed mb-space-sm shadow-sm">' + ic('how_to_reg', 'text-[36px]', true) + '</div>' +
